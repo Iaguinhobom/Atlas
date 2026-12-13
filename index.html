@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#080a10" />
+  <meta name="description" content="ATLAS CORE — uma camada modular para conectar modelos de IA, ferramentas e execução com controle." />
+  <title>ATLAS CORE — Inteligência em movimento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080a10;
+      --bg-2: #0d111b;
+      --panel: rgba(17, 23, 36, .56);
+      --panel-strong: rgba(20, 28, 44, .78);
+      --line: rgba(192, 210, 255, .12);
+      --line-bright: rgba(192, 210, 255, .22);
+      --text: #f4f7ff;
+      --muted: #9aa6bd;
+      --muted-2: #6f7b92;
+      --cyan: #83e8ff;
+      --blue: #829cff;
+      --violet: #b49aff;
+      --green: #9ff0ce;
+      --radius: 26px;
+      --shadow: 0 24px 80px rgba(0,0,0,.38);
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 70% 48% at 78% -5%, rgba(85,105,210,.18), transparent 68%),
+        radial-gradient(ellipse 55% 42% at 5% 38%, rgba(44,167,195,.08), transparent 68%),
+        linear-gradient(180deg, #080a10 0%, #0a0d15 48%, #080a10 100%);
+      font-family: 'Manrope', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.19'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .container { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+    .mono { font-family: 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+    .glass {
+      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018));
+      border: 1px solid rgba(210,224,255,.15);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.09);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+    }
+    .topbar { position: fixed; z-index: 50; inset: 16px 0 auto; pointer-events: none; }
+    .nav-shell {
+      pointer-events: auto; height: 66px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 17px 0 21px; border-radius: 20px;
+      background: rgba(12,16,26,.68); border: 1px solid rgba(211,225,255,.14);
+      box-shadow: 0 12px 38px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.07);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: .12em; font-size: 13px; }
+    .brand-mark { width: 30px; height: 30px; position: relative; display: grid; place-items: center; border: 1px solid rgba(131,232,255,.42); border-radius: 10px; transform: rotate(45deg); box-shadow: 0 0 23px rgba(99,194,255,.15), inset 0 0 14px rgba(99,194,255,.1); }
+    .brand-mark::before, .brand-mark::after { content:""; position:absolute; background: linear-gradient(135deg,var(--cyan),var(--violet)); border-radius: 2px; }
+    .brand-mark::before { width: 12px; height: 2px; }
+    .brand-mark::after { width: 2px; height: 12px; }
+    .brand-mark span { width: 6px; height: 6px; border: 1px solid var(--cyan); border-radius: 2px; }
+    .brand-name span { color: var(--muted-2); font-weight: 500; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: #b7c1d4; font-size: 12px; font-weight: 600; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover { color: white; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-cta, .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid rgba(160,208,255,.28); border-radius: 13px; padding: 11px 16px; background: linear-gradient(135deg, rgba(130,156,255,.2), rgba(131,232,255,.09)); color: #edf8ff; font-size: 12px; font-weight: 800; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; box-shadow: inset 0 1px 0 rgba(255,255,255,.13); }
+    .nav-cta:hover, .button:hover { transform: translateY(-2px); border-color: rgba(131,232,255,.58); box-shadow: 0 10px 32px rgba(74,156,220,.16), inset 0 1px 0 rgba(255,255,255,.18); }
+    .button.primary { color: #061017; border-color: transparent; background: linear-gradient(100deg, #a3efff, #aebaff 58%, #c6aeff); box-shadow: 0 8px 30px rgba(123,185,255,.2), inset 0 1px 0 rgba(255,255,255,.7); }
+    .button.primary:hover { box-shadow: 0 12px 36px rgba(123,185,255,.28); }
+    .button.ghost { background: rgba(255,255,255,.035); border-color: var(--line-bright); color: #d9e2f5; }
+    .menu-toggle { display:none; background:transparent; color:white; border:0; padding:8px; cursor:pointer; }
+
+    .hero { min-height: 790px; padding: 180px 0 110px; position: relative; display:flex; align-items:center; }
+    .hero::before { content:""; position:absolute; width:650px; height:650px; right:-150px; top:80px; border-radius:50%; background: radial-gradient(circle, rgba(104,132,255,.15), rgba(67,198,217,.06) 37%, transparent 69%); filter: blur(24px); pointer-events:none; }
+    .hero-grid { display:grid; grid-template-columns: 1.02fr .98fr; align-items:center; gap: 54px; position:relative; }
+    .eyebrow { display:inline-flex; gap:10px; align-items:center; color:#a9bad4; font-size:10px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; }
+    .eyebrow::before { content:""; width:23px; height:1px; background:linear-gradient(90deg,var(--cyan),transparent); }
+    .status-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px rgba(159,240,206,.75); display:inline-block; }
+    h1 { font-size: clamp(48px, 6.3vw, 82px); line-height: .99; letter-spacing: -.075em; margin: 25px 0 24px; font-weight: 700; max-width: 700px; }
+    h1 .gradient { background: linear-gradient(100deg,#fff 5%,#a8eaff 43%,#a9b6ff 75%,#cfb4ff 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .hero-copy { max-width: 550px; color:#a4afc3; font-size:15px; line-height:1.9; }
+    .hero-buttons { display:flex; flex-wrap:wrap; gap:12px; margin-top:31px; }
+    .hero-meta { display:flex; gap:24px; margin-top:42px; color:#738097; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .hero-meta span { display:flex; align-items:center; gap:8px; }
+    .hero-meta b { color:#c2cee2; font-weight:600; }
+    .visual-wrap { min-height: 485px; position:relative; display:grid; place-items:center; perspective:900px; }
+    .orbit-scene { position:relative; width:min(100%,510px); aspect-ratio:1; display:grid; place-items:center; transform-style:preserve-3d; }
+    .aura { position:absolute; width:72%; height:72%; border-radius:50%; background:radial-gradient(circle,rgba(98,165,255,.17),rgba(75,212,224,.07) 42%,transparent 70%); filter:blur(22px); }
+    .orbit { position:absolute; border:1px solid rgba(162,194,255,.17); border-radius:50%; box-shadow:0 0 35px rgba(110,167,255,.035), inset 0 0 24px rgba(110,167,255,.025); }
+    .orbit.one { width:94%; height:45%; transform:rotate(-28deg); }
+    .orbit.two { width:78%; height:78%; border-color:rgba(137,222,245,.13); transform:rotateX(68deg) rotateZ(-22deg); }
+    .orbit.three { width:62%; height:62%; border-style:dashed; border-color:rgba(173,157,255,.19); transform:rotateX(70deg) rotateZ(39deg); animation: orbit 42s linear infinite; }
+    @keyframes orbit { to { transform:rotateX(70deg) rotateZ(399deg); } }
+    .core-card { width:190px; height:190px; border-radius:38px; position:relative; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; background:linear-gradient(145deg,rgba(34,49,75,.78),rgba(11,18,31,.84)); border:1px solid rgba(183,219,255,.29); box-shadow:0 28px 80px rgba(0,0,0,.43), 0 0 65px rgba(101,169,255,.13), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -20px 35px rgba(89,142,255,.06); transform:rotateX(8deg) rotateY(-12deg); backdrop-filter:blur(24px); }
+    .core-symbol { width:63px; height:63px; position:relative; display:grid; place-items:center; }
+    .core-symbol::before,.core-symbol::after { content:""; position:absolute; inset:8px; border:1px solid rgba(141,225,255,.85); transform:rotate(45deg); border-radius:13px; box-shadow:0 0 18px rgba(131,232,255,.2); }
+    .core-symbol::after { inset:18px; border-color:rgba(191,173,255,.9); transform:rotate(0deg); border-radius:8px; }
+    .core-symbol i { width:8px;height:8px;background:#c4f4ff;border-radius:50%;box-shadow:0 0 15px #83e8ff; z-index:1; }
+    .core-card strong { font-size:13px; letter-spacing:.22em; }
+    .core-card small { color:#8193ad; font:9px 'DM Mono',monospace; letter-spacing:.17em; }
+    .satellite { position:absolute; width:124px; padding:13px 14px; border-radius:16px; background:rgba(17,25,40,.75); border:1px solid rgba(190,215,255,.16); box-shadow:0 15px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(18px); animation:float 6s ease-in-out infinite; }
+    .satellite .sat-icon { width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:rgba(126,186,255,.12);color:#a9dcff;margin-bottom:9px; }
+    .satellite b { display:block;font-size:10px;letter-spacing:.03em; }
+    .satellite span { color:#7f8da6;font:8px 'DM Mono',monospace;display:block;margin-top:4px; }
+    .sat-a { top:8%;left:4%; }
+    .sat-b { top:19%;right:0;animation-delay:-1.5s; }
+    .sat-c { bottom:11%;left:1%;animation-delay:-3s; }
+    .sat-d { bottom:9%;right:4%;animation-delay:-4.2s; }
+    @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)} }
+    .scene-caption { position:absolute; bottom:0; right:4%; color:#74839b; font:9px 'DM Mono',monospace; letter-spacing:.15em; }
+
+    .ticker { border-top:1px solid rgba(190,210,255,.09); border-bottom:1px solid rgba(190,210,255,.09); background:rgba(255,255,255,.018); }
+    .ticker-inner { min-height:76px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+    .ticker-label { color:#68758c; font:9px 'DM Mono',monospace; letter-spacing:.17em; }
+    .ticker-item { display:flex; align-items:center; gap:9px; color:#aebbd0; font-size:10px; font-weight:700; letter-spacing:.1em; }
+    .ticker-item i { width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px rgba(131,232,255,.6); }
+    section { position:relative; }
+    .section { padding:125px 0; }
+    .section-head { max-width:720px; margin-bottom:52px; }
+    .section-head .eyebrow { margin-bottom:18px; }
+    h2 { font-size:clamp(35px,4.2vw,54px); letter-spacing:-.065em; line-height:1.08; margin:0; font-weight:700; }
+    h2 .soft { color:#8390a8; }
+    .section-lead { max-width:600px; color:var(--muted); font-size:14px; line-height:1.9; margin:19px 0 0; }
+    .feature-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:15px; }
+    .feature { min-height:245px; padding:27px; position:relative; overflow:hidden; border-radius:var(--radius); }
+    .feature.large { grid-column:span 7; min-height:292px; }
+    .feature.small { grid-column:span 5; }
+    .feature.third { grid-column:span 4; min-height:235px; }
+    .feature::after { content:""; position:absolute; width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(117,160,255,.12),transparent 70%);right:-62px;bottom:-90px;pointer-events:none; }
+    .feature-top { display:flex; align-items:center; justify-content:space-between; }
+    .feature-icon { width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#a9eaff;background:linear-gradient(145deg,rgba(130,190,255,.16),rgba(138,124,255,.07));border:1px solid rgba(158,204,255,.17); }
+    .feature-index { color:#66748e;font:10px 'DM Mono',monospace; }
+    .feature h3 { font-size:19px; margin:27px 0 9px; letter-spacing:-.04em; }
+    .feature p { color:#97a4bb;font-size:12px;line-height:1.85;max-width:460px;margin:0; }
+    .mini-flow { display:flex; align-items:center; gap:8px; margin-top:26px; flex-wrap:wrap; }
+    .mini-node { font:9px 'DM Mono',monospace; color:#b8c7de; border:1px solid rgba(174,205,255,.17); background:rgba(255,255,255,.035); padding:8px 10px; border-radius:9px; }
+    .mini-arrow { color:#637a9c;font-size:12px; }
+    .feature-orbit { position:absolute; right:24px; top:50%; transform:translateY(-50%); width:180px;height:180px;border:1px solid rgba(145,190,255,.14);border-radius:50%; }
+    .feature-orbit::before,.feature-orbit::after { content:"";position:absolute;inset:20px;border:1px dashed rgba(152,186,255,.18);border-radius:50%;transform:rotate(54deg) scaleX(1.45); }
+    .feature-orbit::after { inset:60px;border-style:solid; transform:none;box-shadow:0 0 38px rgba(131,232,255,.13); }
+    .feature-orbit span { position:absolute; width:8px;height:8px;background:var(--cyan);border-radius:50%;box-shadow:0 0 16px var(--cyan);top:18px;left:45px; }
+
+    .architecture { background:linear-gradient(180deg,transparent,rgba(16,22,36,.45) 25%,rgba(16,22,36,.45) 75%,transparent); }
+    .architecture-layout { display:grid; grid-template-columns:.78fr 1.22fr; gap:52px; align-items:center; }
+    .arch-list { display:grid; gap:10px; }
+    .arch-tab { text-align:left; width:100%; display:flex; align-items:center; gap:15px; padding:17px; border:1px solid transparent; border-radius:16px; background:transparent; color:inherit; cursor:pointer; transition:.22s; }
+    .arch-tab:hover { background:rgba(255,255,255,.035); }
+    .arch-tab.active { background:linear-gradient(110deg,rgba(120,167,255,.12),rgba(255,255,255,.025)); border-color:rgba(166,201,255,.19); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+    .arch-tab .num { color:#64738e;font:10px 'DM Mono',monospace; }
+    .arch-tab b { display:block;font-size:12px; }
+    .arch-tab small { display:block;color:#7d8ba3;font-size:10px;margin-top:4px; }
+    .arch-detail { padding:30px; border-radius:27px; min-height:360px; position:relative; overflow:hidden; }
+    .arch-detail::before { content:"";position:absolute;width:330px;height:330px;right:-130px;top:-145px;border-radius:50%;background:radial-gradient(circle,rgba(116,153,255,.19),transparent 68%); }
+    .detail-label { color:#8ebee0;font:9px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase; }
+    .arch-detail h3 { font-size:27px;letter-spacing:-.05em;margin:16px 0 12px; }
+    .arch-detail p { color:#9ba9c0;font-size:12px;line-height:1.9;max-width:450px; }
+    .detail-code { margin-top:28px;padding:15px 17px;border:1px solid rgba(173,199,255,.12);border-radius:13px;background:rgba(3,8,16,.43);color:#a8c6e4;font:10px/1.9 'DM Mono',monospace;white-space:pre-wrap; }
+    .detail-code .dim { color:#667b99; }
+
+    .demo-section { padding:125px 0; }
+    .demo-card { border-radius:30px; overflow:hidden; display:grid;grid-template-columns:.78fr 1.22fr; min-height:440px; }
+    .demo-info { padding:40px; background:linear-gradient(145deg,rgba(34,48,72,.55),rgba(15,20,32,.27)); border-right:1px solid rgba(192,210,255,.1); }
+    .demo-info h2 { font-size:38px; margin-top:18px; }
+    .demo-info p { color:#97a5bc; font-size:12px; line-height:1.9; }
+    .demo-note { margin-top:28px; padding:13px 14px; border-radius:12px; border:1px solid rgba(159,240,206,.14); background:rgba(159,240,206,.045); color:#a5c9bd; font-size:10px; line-height:1.7; }
+    .demo-console { padding:25px; display:flex; flex-direction:column; background:rgba(5,9,16,.35); }
+    .console-head { display:flex;justify-content:space-between;align-items:center;padding-bottom:17px;border-bottom:1px solid rgba(190,210,255,.1); }
+    .console-title { display:flex;align-items:center;gap:9px;color:#c3d1e7;font:10px 'DM Mono',monospace;letter-spacing:.1em; }
+    .console-lights { display:flex;gap:5px; }
+    .console-lights i { width:6px;height:6px;border-radius:50%;background:#526178; }
+    .console-lights i:first-child { background:#f0a18d; }.console-lights i:nth-child(2){background:#e6ca86}.console-lights i:nth-child(3){background:#8ed7ba}
+    .console-body { flex:1; padding:22px 4px; min-height:245px; }
+    .console-line { color:#8193ac;font:10px/2 'DM Mono',monospace; }
+    .console-line .prompt { color:#8fe4ee; }
+    .console-line.output { color:#c4d4e9; margin-top:9px; white-space:pre-wrap; }
+    .console-line .success { color:#9ff0ce; }
+    .console-bottom { border-top:1px solid rgba(190,210,255,.1); padding-top:17px; }
+    .demo-presets { display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px; }
+    .preset { color:#94a4bc;background:rgba(255,255,255,.035);border:1px solid rgba(180,205,255,.13);border-radius:9px;padding:8px 10px;font-size:9px;cursor:pointer;transition:.2s; }
+    .preset:hover,.preset.active { color:#e3f8ff;border-color:rgba(131,232,255,.4);background:rgba(131,232,255,.08); }
+    .console-run { width:100%;justify-content:center;padding:12px; }
+
+    .principles-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:15px; }
+    .principle { padding:25px;border-radius:21px; }
+    .principle .num { color:#74839d;font:10px 'DM Mono',monospace; }
+    .principle h3 { font-size:15px;margin:20px 0 8px; }
+    .principle p { margin:0;color:#91a0b7;font-size:11px;line-height:1.8; }
+    .final-cta { padding:80px 30px; text-align:center; border-radius:30px; position:relative; overflow:hidden; }
+    .final-cta::before { content:"";position:absolute;left:50%;top:-220px;transform:translateX(-50%);width:580px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(119,159,255,.2),transparent 68%);pointer-events:none; }
+    .final-cta h2 { max-width:680px;margin:17px auto 15px; }
+    .final-cta p { color:#9aa9c0;font-size:13px;line-height:1.8;max-width:520px;margin:0 auto 27px; }
+    footer { padding:37px 0 46px; }
+    .footer-row { display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:1px solid rgba(190,210,255,.1);padding-top:28px; }
+    .footer-copy { color:#64728a;font-size:10px; }
+    .footer-links { display:flex;gap:20px;color:#8794aa;font-size:10px; }
+    .footer-links a:hover { color:white; }
+    .reveal { opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.visible { opacity:1;transform:translateY(0); }
+    .toast { position:fixed;z-index:80;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 16px;border-radius:13px;background:rgba(19,29,45,.92);border:1px solid rgba(170,211,255,.2);color:#dcecff;font-size:11px;box-shadow:var(--shadow);transition:.25s;backdrop-filter:blur(18px); }
+    .toast.show { opacity:1;transform:translate(-50%,0); }
+
+    @media (max-width: 900px) {
+      .hero { padding-top:150px;min-height:auto; }
+      .hero-grid { grid-template-columns:1fr;gap:25px; }
+      .hero-copy { max-width:650px; }
+      .visual-wrap { min-height:430px; }
+      .orbit-scene { max-width:460px; }
+      .architecture-layout { grid-template-columns:1fr;gap:22px; }
+      .arch-list { grid-template-columns:repeat(2,1fr); }
+      .demo-card { grid-template-columns:1fr; }
+      .demo-info { border-right:0;border-bottom:1px solid rgba(192,210,255,.1); }
+    }
+    @media (max-width: 680px) {
+      .container { width:min(100% - 34px,var(--max)); }
+      .topbar { inset:10px 0 auto; }
+      .nav-shell { height:58px;padding:0 12px 0 15px;border-radius:17px; }
+      .nav-links { display:none;position:absolute;top:68px;left:17px;right:17px;padding:17px;border-radius:17px;background:rgba(12,17,28,.96);border:1px solid var(--line-bright);box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:0;backdrop-filter:blur(24px); }
+      .nav-links.open { display:flex; }
+      .nav-links a { padding:13px 8px;border-bottom:1px solid rgba(190,210,255,.08); }
+      .nav-links a:last-child { border:0; }
+      .nav-actions .nav-cta { display:none; }
+      .menu-toggle { display:block; }
+      .hero { padding:128px 0 65px; }
+      h1 { font-size:clamp(45px,14vw,66px); }
+      .hero-copy { font-size:13px; }
+      .hero-meta { flex-wrap:wrap;gap:13px 19px;margin-top:30px; }
+      .visual-wrap { min-height:340px;margin-top:12px; }
+      .orbit-scene { width:100%;max-width:360px; }
+      .core-card { width:142px;height:142px;border-radius:29px; }
+      .core-symbol { transform:scale(.78); }
+      .satellite { width:104px;padding:10px;border-radius:13px; }
+      .satellite .sat-icon { width:23px;height:23px;margin-bottom:6px; }
+      .satellite b { font-size:9px; }.satellite span{font-size:7px;}
+      .sat-a { top:4%;left:0; }.sat-b{top:13%;right:0}.sat-c{bottom:8%;left:0}.sat-d{bottom:5%;right:0}
+      .scene-caption { bottom:-2px;font-size:7px; }
+      .ticker-inner { justify-content:flex-start;padding:18px 0;gap:16px 22px; }
+      .ticker-label { width:100%; }
+      .ticker-item { font-size:9px; }
+      .section,.demo-section { padding:82px 0; }
+      .section-head { margin-bottom:30px; }
+      .section-lead { font-size:12px; }
+      .feature-grid { gap:11px; }
+      .feature.large,.feature.small,.feature.third { grid-column:span 12;min-height:220px;padding:22px; }
+      .feature.large { min-height:255px; }
+      .feature-orbit { opacity:.6;right:-30px; }
+      .feature h3 { margin-top:20px; }
+      .arch-list { grid-template-columns:1fr;gap:4px; }
+      .arch-tab { padding:13px; }
+      .arch-detail { padding:24px;min-height:340px; }
+      .arch-detail h3 { font-size:23px; }
+      .demo-info { padding:27px; }
+      .demo-info h2 { font-size:33px; }
+      .demo-console { padding:18px; }
+      .console-body { min-height:220px; }
+      .principles-grid { grid-template-columns:1fr; }
+      .principle { padding:21px; }
+      .final-cta { padding:61px 22px;border-radius:24px; }
+      .footer-row { align-items:flex-start;flex-direction:column; }
+      .footer-links { flex-wrap:wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important;animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important; }
+      .reveal { opacity:1;transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <nav class="nav-shell" aria-label="Navegação principal">
+        <a class="brand" href="#inicio" aria-label="ATLAS CORE início">
+          <span class="brand-mark"><span></span></span>
+          <span class="brand-name">ATLAS <span>CORE</span></span>
+        </a>
+        <div class="nav-links" id="navLinks">
+          <a href="#visao">Visão</a>
+          <a href="#sistemas">Sistemas</a>
+          <a href="#arquitetura">Arquitetura</a>
+          <a href="#laboratorio">Laboratório</a>
+        </div>
+        <div class="nav-actions">
+          <a class="nav-cta" href="#laboratorio">Explorar demonstração <span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow"><span class="status-dot"></span> Uma nova camada de computação</div>
+          <h1>Ideias em movimento.<br><span class="gradient">Sistemas em sintonia.</span></h1>
+          <p class="hero-copy">O ATLAS CORE é um conceito de motor modular criado para coordenar inteligências artificiais, ferramentas e processos em um fluxo único — com contexto, rastreabilidade e controle.</p>
+          <div class="hero-buttons">
+            <a class="button primary" href="#arquitetura">Conhecer a arquitetura <span aria-hidden="true">↗</span></a>
+            <a class="button ghost" href="#laboratorio"><span aria-hidden="true">▷</span> Testar demonstração</a>
+          </div>
+          <div class="hero-meta">
+            <span><b>01</b> Modular por natureza</span>
+            <span><b>02</b> Independente de fornecedor</span>
+            <span><b>03</b> Controle em primeiro lugar</span>
+          </div>
+        </div>
+        <div class="visual-wrap" aria-label="Visualização conceitual do núcleo ATLAS">
+          <div class="orbit-scene">
+            <div class="aura"></div><div class="orbit one"></div><div class="orbit two"></div><div class="orbit three"></div>
+            <div class="core-card glass">
+              <div class="core-symbol"><i></i></div>
+              <strong>ATLAS</strong>
+              <small>CORE ENGINE / 001</small>
+            </div>
+            <div class="satellite sat-a"><div class="sat-icon">◇</div><b>Intelligence</b><span>MODEL ROUTING</span></div>
+            <div class="satellite sat-b"><div class="sat-icon">⌘</div><b>Orchestration</b><span>WORKFLOW CONTROL</span></div>
+            <div class="satellite sat-c"><div class="sat-icon">◈</div><b>Memory</b><span>CONTEXT LAYER</span></div>
+            <div class="satellite sat-d"><div class="sat-icon">◎</div><b>Verification</b><span>RESULT CHECK</span></div>
+          </div>
+          <div class="scene-caption">FIG 01 — CONCEPTUAL SYSTEM MAP</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-label="Princípios do projeto">
+      <div class="container ticker-inner">
+        <span class="ticker-label">DESENHADO PARA SER</span>
+        <span class="ticker-item"><i></i> MODULAR</span>
+        <span class="ticker-item"><i></i> AUDITÁVEL</span>
+        <span class="ticker-item"><i></i> EXPANSÍVEL</span>
+        <span class="ticker-item"><i></i> MODEL-AGNOSTIC</span>
+        <span class="ticker-item"><i></i> LOCAL-FIRST READY</span>
+      </div>
+    </div>
+
+    <section class="section" id="visao">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">A ideia por trás do núcleo</div>
+          <h2>Menos ferramentas isoladas.<br><span class="soft">Mais capacidade trabalhando em conjunto.</span></h2>
+          <p class="section-lead">Hoje, modelos, APIs e automações costumam funcionar em caixas separadas. O ATLAS propõe uma camada de coordenação: recebe uma intenção, organiza o trabalho, aciona os recursos certos e verifica o que aconteceu.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature large glass reveal">
+            <div class="feature-top"><div class="feature-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.64 5.64l2.83 2.83m7.06 7.06 2.83 2.83m0-12.72-2.83 2.83m-7.06 7.06-2.83 2.83" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="feature-index">CORE / 001</span></div>
+            <h3>Coordenação inteligente</h3>
+            <p>Um mecanismo central distribui etapas entre modelos e ferramentas conforme a tarefa, o custo, a disponibilidade e as regras definidas pelo operador.</p>
+            <div class="mini-flow"><span class="mini-node">INTENÇÃO</span><span class="mini-arrow">→</span><span class="mini-node">PLANEJAMENTO</span><span class="mini-arrow">→</span><span class="mini-node">EXECUÇÃO</span><span class="mini-arrow">→</span><span class="mini-node">VALIDAÇÃO</span></div>
+            <div class="feature-orbit"><span></span></div>
+          </article>
+          <article class="feature small glass reveal">
+            <div class="feature-top"><div class="feature-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5v-15Z" stroke="currentColor" stroke-width="1.5"/><path d="M5 18a2 2 0 0 1 2-2h12M9 7h6m-6 3h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div><span class="feature-index">CORE / 002</span></div>
+            <h3>Contexto preservado</h3>
+            <p>Memória estruturada para registrar decisões, dados relevantes e histórico de execução sem misturar tudo em uma conversa interminável.</p>
+          </article>
+          <article class="feature third glass reveal">
+            <div class="feature-top"><div class="feature-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 7h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM7 13v3a2 2 0 0 0 2 2h5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div><span class="feature-index">CORE / 003</span></div>
+            <h3>Peças substituíveis</h3><p>Modelos e integrações entram como módulos. Uma peça pode ser trocada sem reconstruir todo o mecanismo.</p>
+          </article>
+          <article class="feature third glass reveal">
+            <div class="feature-top"><div class="feature-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="feature-index">CORE / 004</span></div>
+            <h3>Execução com limites</h3><p>Permissões explícitas, trilhas de auditoria e confirmação humana para ações sensíveis.</p>
+          </article>
+          <article class="feature third glass reveal">
+            <div class="feature-top"><div class="feature-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 18V6m0 12h16M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg></div><span class="feature-index">CORE / 005</span></div>
+            <h3>Resultados verificáveis</h3><p>O sistema registra o que foi solicitado, quais módulos foram acionados e quais verificações passaram.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section architecture" id="arquitetura">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Por dentro do sistema</div>
+          <h2>Uma arquitetura.<br><span class="soft">Múltiplas possibilidades.</span></h2>
+          <p class="section-lead">O núcleo é dividido em motores independentes. Cada um possui uma responsabilidade clara e conversa com os demais por contratos definidos.</p>
+        </div>
+        <div class="architecture-layout reveal">
+          <div class="arch-list" role="tablist" aria-label="Componentes da arquitetura">
+            <button class="arch-tab active" data-arch="intelligence" role="tab" aria-selected="true"><span class="num">01</span><span><b>Intelligence Engine</b><small>Escolha e comunicação com modelos</small></span></button>
+            <button class="arch-tab" data-arch="orchestration" role="tab" aria-selected="false"><span class="num">02</span><span><b>Orchestration Engine</b><small>Planejamento e fluxo de tarefas</small></span></button>
+            <button class="arch-tab" data-arch="memory" role="tab" aria-selected="false"><span class="num">03</span><span><b>Memory Engine</b><small>Contexto, estado e histórico</small></span></button>
+            <button class="arch-tab" data-arch="execution" role="tab" aria-selected="false"><span class="num">04</span><span><b>Execution Engine</b><small>Ferramentas, integrações e permissões</small></span></button>
+            <button class="arch-tab" data-arch="verification" role="tab" aria-selected="false"><span class="num">05</span><span><b>Verification Engine</b><small>Testes, evidências e auditoria</small></span></button>
+          </div>
+          <div class="arch-detail glass" id="archDetail" role="tabpanel" aria-live="polite">
+            <div class="detail-label" id="detailLabel">MODULE / 01 — INTELLIGENCE</div>
+            <h3 id="detailTitle">O modelo certo para cada etapa.</h3>
+            <p id="detailText">Uma camada de adaptadores padroniza a comunicação com diferentes provedores. O núcleo pode selecionar um modelo por capacidade, latência, custo ou política definida.</p>
+            <div class="detail-code" id="detailCode"><span class="dim">// contrato simplificado</span><br>provider = registry.select(task)<br>result = provider.generate(context)<br><span class="dim">// retorno normalizado</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-section" id="laboratorio">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Laboratório interativo</div>
+          <h2>Veja o fluxo ganhar forma.</h2>
+          <p class="section-lead">Uma pequena simulação visual de como o núcleo poderia organizar uma solicitação. Não conecta a modelos nem executa ações reais.</p>
+        </div>
+        <div class="demo-card glass reveal">
+          <div class="demo-info">
+            <div class="eyebrow">ATLAS / PLAYGROUND</div>
+            <h2>Da intenção<br>ao resultado.</h2>
+            <p>Escolha um cenário. A demonstração percorre as etapas conceituais e mostra como os módulos colaborariam.</p>
+            <div class="demo-note">◉ MODO DEMONSTRAÇÃO<br>Esta experiência é local e simulada. Nenhuma API é chamada e nenhum dado é enviado.</div>
+          </div>
+          <div class="demo-console">
+            <div class="console-head"><div class="console-title"><span class="status-dot"></span> ATLAS / EXECUTION TRACE</div><div class="console-lights"><i></i><i></i><i></i></div></div>
+            <div class="console-body" id="consoleOutput" aria-live="polite">
+              <div class="console-line"><span class="prompt">atlas@core</span>: aguardando entrada...</div>
+              <div class="console-line output">Selecione uma tarefa abaixo para visualizar um fluxo de execução.</div>
+            </div>
+            <div class="console-bottom">
+              <div class="demo-presets">
+                <button class="preset active" data-task="research">Sintetizar pesquisa</button>
+                <button class="preset" data-task="code">Revisar código</button>
+                <button class="preset" data-task="workflow">Planejar automação</button>
+              </div>
+              <button class="button primary console-run" id="runDemo">▶ Executar simulação</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="principios">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Princípios de engenharia</div>
+          <h2>Construído com intenção.<br><span class="soft">Evoluído sem atalhos.</span></h2>
+        </div>
+        <div class="principles-grid">
+          <article class="principle glass reveal"><span class="num">PRINCÍPIO 01</span><h3>Transparência operacional</h3><p>Cada etapa precisa deixar rastros legíveis. O operador deve entender o que o sistema fez e por quê.</p></article>
+          <article class="principle glass reveal"><span class="num">PRINCÍPIO 02</span><h3>Controle antes da autonomia</h3><p>Autonomia não significa agir sem limites. Permissões, escopos e confirmações fazem parte do projeto desde o início.</p></article>
+          <article class="principle glass reveal"><span class="num">PRINCÍPIO 03</span><h3>Pequenos módulos, evolução contínua</h3><p>O núcleo começa enxuto, com interfaces claras e testes. Novas capacidades entram sem comprometer as existentes.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:10px;padding-bottom:70px">
+      <div class="container">
+        <div class="final-cta glass reveal">
+          <div class="eyebrow">O começo de uma nova camada</div>
+          <h2>Não é sobre ter mais ferramentas.<br><span class="gradient">É sobre fazê-las trabalhar juntas.</span></h2>
+          <p>ATLAS CORE é uma proposta de engenharia em evolução. Um núcleo modular, transparente e pronto para crescer uma capacidade por vez.</p>
+          <a class="button primary" href="#inicio">Voltar ao início ↑</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <a class="brand" href="#inicio"><span class="brand-mark"><span></span></span><span class="brand-name">ATLAS <span>CORE</span></span></a>
+      <div class="footer-copy">© 2026 ATLAS CORE. CONCEITO INDEPENDENTE.</div>
+      <div class="footer-links"><a href="#visao">Visão</a><a href="#arquitetura">Arquitetura</a><a href="#laboratorio">Laboratório</a></div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const archContent = {
+      intelligence: {
+        label: 'MODULE / 01 — INTELLIGENCE', title: 'O modelo certo para cada etapa.',
+        text: 'Uma camada de adaptadores padroniza a comunicação com diferentes provedores. O núcleo pode selecionar um modelo por capacidade, latência, custo ou política definida.',
+        code: '<span class="dim">// contrato simplificado</span><br>provider = registry.select(task)<br>result = provider.generate(context)<br><span class="dim">// retorno normalizado</span>'
+      },
+      orchestration: {
+        label: 'MODULE / 02 — ORCHESTRATION', title: 'Transformar intenção em etapas.',
+        text: 'O orquestrador interpreta o objetivo, cria um plano, acompanha dependências e decide a próxima etapa. O fluxo permanece observável e pode ser interrompido.',
+        code: '<span class="dim">// plano executável</span><br>plan = planner.build(intent)<br>queue = scheduler.order(plan)<br><span class="dim">// estado rastreável</span>'
+      },
+      memory: {
+        label: 'MODULE / 03 — MEMORY', title: 'Contexto útil, não ruído infinito.',
+        text: 'A memória separa fatos, preferências, estado de tarefas e histórico. Cada execução recupera apenas o contexto necessário, com regras de retenção configuráveis.',
+        code: '<span class="dim">// contexto por escopo</span><br>facts = memory.retrieve(scope)<br>context = context.merge(facts)<br><span class="dim">// retenção controlável</span>'
+      },
+      execution: {
+        label: 'MODULE / 04 — EXECUTION', title: 'Ferramentas sob regras claras.',
+        text: 'Conectores isolados executam operações específicas. Cada ferramenta declara permissões, entradas esperadas e limites; ações sensíveis exigem aprovação.',
+        code: '<span class="dim">// autorização explícita</span><br>action = tools.resolve(name)<br>policy.check(action, scope)<br><span class="dim">// aprovação quando exigida</span>'
+      },
+      verification: {
+        label: 'MODULE / 05 — VERIFICATION', title: 'Confiar porque foi verificado.',
+        text: 'O verificador compara o resultado com critérios definidos, executa testes disponíveis e registra evidências. Falhas retornam ao fluxo como informação acionável.',
+        code: '<span class="dim">// critérios e evidências</span><br>report = verifier.run(output)<br>trace.record(report)<br><span class="dim">// pass | warn | fail</span>'
+      }
+    };
+    const tabs = document.querySelectorAll('.arch-tab');
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(item => { item.classList.remove('active'); item.setAttribute('aria-selected','false'); });
+      tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+      const data = archContent[tab.dataset.arch];
+      document.getElementById('detailLabel').textContent = data.label;
+      document.getElementById('detailTitle').textContent = data.title;
+      document.getElementById('detailText').textContent = data.text;
+      document.getElementById('detailCode').innerHTML = data.code;
+    }));
+
+    const navLinks = document.getElementById('navLinks');
+    const menuToggle = document.getElementById('menuToggle');
+    menuToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      navLinks.classList.remove('open'); menuToggle.setAttribute('aria-expanded','false');
+    }));
+
+    const scenarios = {
+      research: {
+        command: 'atlas run --task "sintetizar pesquisa"',
+        lines: ['<span class="success">✓</span> Orchestration: objetivo dividido em 3 etapas.', '<span class="success">✓</span> Intelligence: fontes e perspectivas organizadas.', '<span class="success">✓</span> Memory: contexto relevante anexado.', '<span class="success">✓</span> Verification: inconsistências sinalizadas.', '', '<span class="success">STATUS: SIMULAÇÃO CONCLUÍDA</span>', 'Saída: síntese estruturada + referências para revisão humana.']
+      },
+      code: {
+        command: 'atlas run --task "revisar código"',
+        lines: ['<span class="success">✓</span> Orchestration: escopo da revisão definido.', '<span class="success">✓</span> Intelligence: análise estática conceitual iniciada.', '<span class="success">✓</span> Execution: conjunto de verificações selecionado.', '<span class="success">✓</span> Verification: riscos e pendências consolidados.', '', '<span class="success">STATUS: SIMULAÇÃO CONCLUÍDA</span>', 'Saída: relatório de revisão + itens que precisam de teste real.']
+      },
+      workflow: {
+        command: 'atlas run --task "planejar automação"',
+        lines: ['<span class="success">✓</span> Orchestration: gatilho e objetivo identificados.', '<span class="success">✓</span> Memory: regras e contexto recuperados.', '<span class="success">✓</span> Execution: conectores necessários mapeados.', '<span class="success">✓</span> Verification: aprovação humana adicionada ao fluxo.', '', '<span class="success">STATUS: SIMULAÇÃO CONCLUÍDA</span>', 'Saída: plano de automação com permissões e pontos de controle.']
+      }
+    };
+    let selectedTask = 'research';
+    document.querySelectorAll('.preset').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.preset').forEach(item => item.classList.remove('active'));
+      button.classList.add('active'); selectedTask = button.dataset.task;
+    }));
+    const runButton = document.getElementById('runDemo');
+    const output = document.getElementById('consoleOutput');
+    runButton.addEventListener('click', () => {
+      runButton.disabled = true; runButton.textContent = 'Processando simulação...';
+      const scenario = scenarios[selectedTask];
+      output.innerHTML = `<div class="console-line"><span class="prompt">atlas@core</span>: ${scenario.command}</div><div class="console-line output" id="dynamicOutput"><span class="prompt">›</span> Inicializando módulos...</div>`;
+      const dynamic = document.getElementById('dynamicOutput');
+      let index = 0;
+      const tick = () => {
+        if (index < scenario.lines.length) {
+          dynamic.innerHTML += (index === 0 ? '' : '<br>') + scenario.lines[index];
+          index++;
+          setTimeout(tick, 360);
+        } else {
+          runButton.disabled = false; runButton.textContent = '↻ Executar novamente';
+        }
+      };
+      setTimeout(tick, 450);
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+    }, { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Fallback para navegadores sem IntersectionObserver.
+    if (!('IntersectionObserver' in window)) document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+  </script>
+</body>
+</html>
